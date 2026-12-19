@@ -3,6 +3,7 @@ import json
 import logging
 from datetime import datetime
 from config import settings
+from services.safe_paths import export_path as build_export_path
 from services import client_manager as cm
 from workflows.local_business_workflow import create_post
 
@@ -57,10 +58,8 @@ async def generate_weekly_delivery(client_id: str) -> dict:
         "posts": posts,
     }
 
-    safe_name = client["name"].replace(" ", "_").lower()
-    export_path = (
-        settings.EXPORTS_DIR
-        / f"delivery_{safe_name}_{datetime.now().strftime('%Y%m%d')}.json"
+    export_path = build_export_path(
+        settings.EXPORTS_DIR, "delivery", client["name"], datetime.now().strftime('%Y%m%d')
     )
     with open(export_path, "w", encoding="utf-8") as f:
         json.dump(delivery, f, ensure_ascii=False, indent=2)

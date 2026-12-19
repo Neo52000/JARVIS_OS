@@ -3,6 +3,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 from config import settings
+from services.safe_paths import export_path as build_export_path
 from services.social_generator import (
     generate_social_post,
     generate_content_calendar,
@@ -40,9 +41,8 @@ async def create_calendar(
     """Generate a full content calendar."""
     calendar = await generate_content_calendar(business_name, business_type, days)
 
-    export_path = (
-        settings.EXPORTS_DIR
-        / f"calendar_{business_name.replace(' ', '_')}_{datetime.now().strftime('%Y%m%d')}.json"
+    export_path = build_export_path(
+        settings.EXPORTS_DIR, "calendar", business_name, datetime.now().strftime('%Y%m%d')
     )
     with open(export_path, "w", encoding="utf-8") as f:
         json.dump(calendar, f, ensure_ascii=False, indent=2)
@@ -82,9 +82,8 @@ async def create_campaign_plan(
     """Generate a complete marketing campaign."""
     campaign = await generate_campaign(business_name, objective, budget_eur, duration_days)
 
-    export_path = (
-        settings.EXPORTS_DIR
-        / f"campaign_{business_name.replace(' ', '_')}_{datetime.now().strftime('%Y%m%d')}.json"
+    export_path = build_export_path(
+        settings.EXPORTS_DIR, "campaign", business_name, datetime.now().strftime('%Y%m%d')
     )
     with open(export_path, "w", encoding="utf-8") as f:
         json.dump(campaign, f, ensure_ascii=False, indent=2)
