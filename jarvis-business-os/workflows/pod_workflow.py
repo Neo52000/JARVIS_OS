@@ -3,6 +3,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 from config import settings
+from services.safe_paths import export_path as build_export_path
 from services.image_generator import generate_pod_design, generate_batch_designs, generate_etsy_listing
 from core.memory import chroma_store as memory
 
@@ -40,7 +41,7 @@ async def create_product_batch(niche: str, count: int = 5, style: str = "modern 
             "status": "ready_to_publish",
         })
 
-    export_path = settings.EXPORTS_DIR / f"pod_batch_{niche.replace(' ', '_')}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    export_path = build_export_path(settings.EXPORTS_DIR, "pod_batch", niche, datetime.now().strftime('%Y%m%d_%H%M%S'))
     with open(export_path, "w", encoding="utf-8") as f:
         json.dump(products, f, ensure_ascii=False, indent=2)
 
